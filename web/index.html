@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1117">
+<title>Télécommande PC</title>
+<style>
+:root{--bg:#0b0c10;--card:#191b22;--txt:#eef0f6;--dim:#8b92a7;--accent:#5b8cff;--sp:#1db954}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;padding:16px 16px 96px;max-width:1200px;margin:auto}
+h1{font-size:1.4rem;margin-bottom:14px}
+h2{font-size:.95rem;color:var(--dim);margin:20px 0 10px}
+button,input{font:inherit;color:inherit;border:0;border-radius:14px;background:var(--card)}
+button{cursor:pointer;padding:12px}
+button:active{transform:scale(.95)}
+input{width:100%;padding:13px 16px}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.app{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:.8rem;word-break:break-word}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;font-weight:700}
+.star{position:absolute;top:2px;right:4px;color:var(--dim);font-size:1.1rem;padding:4px}
+.star.on{color:#ffc94d}
+.row{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.row button{flex:1;font-size:1.3rem}
+#cover{display:block;width:min(70vw,280px);aspect-ratio:1;border-radius:18px;margin:0 auto 14px;background:var(--card);object-fit:cover}
+.center{text-align:center}
+.dim{color:var(--dim)}
+.on{color:var(--sp)}
+progress{width:100%;height:8px;accent-color:var(--sp);cursor:pointer}
+.list button{display:block;width:100%;text-align:left;margin-bottom:8px}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;z-index:2;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+nav button{flex:1}
+nav button.sel{background:var(--accent)}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;background:var(--accent);padding:12px;border-radius:12px;text-align:center}
+#login{max-width:320px;margin:20vh auto;display:grid;gap:12px;text-align:center}
+.clock{font-size:.9rem;color:var(--dim);margin-bottom:10px}.clock b{color:var(--txt);margin-right:8px}
+.home{display:grid;gap:12px}
+@media(min-width:760px){.home{grid-template-columns:1fr 270px;align-items:start}}
+.stack{display:grid;gap:12px;min-width:0}
+.panel{background:var(--card);border-radius:20px;padding:14px}
+.panel h3{font-size:1rem;margin-bottom:8px}
+.art{position:relative;overflow:hidden;border-radius:20px;background:var(--card);display:flex;align-items:flex-end}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.art .info{position:relative;width:100%;padding:12px 14px;background:linear-gradient(transparent,#000d 55%);padding-top:44px}
+.art small{color:#c6cbda}
+#hero{min-height:240px}
+@media(min-width:760px){#hero{min-height:340px}}
+#hero .info{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+#hero h2{color:var(--txt);font-size:1.5rem;margin:0 0 4px}
+.pill{background:#fff;color:#111;border-radius:99px;padding:10px 24px;font-weight:700}
+.round{background:#000a;border-radius:99px;width:42px;height:42px;padding:0}
+#others{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#others .art{height:130px;border:0;padding:0;text-align:left}
+#others .info{font-size:.8rem}
+#quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#quick button{height:84px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-size:.8rem;border-radius:18px;overflow:hidden}
+#quick .ico{width:32px;height:32px;border-radius:10px;font-size:1rem;background:#0005}
+.line{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 0;background:none;border-bottom:1px solid #ffffff12}
+.line:last-child{border:0}
+.line .ico{width:36px;height:36px;font-size:1rem;background:#ffffff12;flex:none}
+.line small{display:block;color:var(--dim)}
+select,input[type=range]{width:100%}
+select{background:none;color:var(--dim);border:0;font:inherit;font-size:.85rem}
+select option{background:var(--card)}
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Télécommande PC</h1>
+  <input id="pin" inputmode="numeric" placeholder="Code PIN affiché sur le PC" autocomplete="off">
+  <button>Connexion</button>
+</form>
+
+<main id="main" hidden>
+  <section id="tab-games">
+    <p class="clock"><b id="time"></b><span id="date"></span></p>
+    <div class="home">
+      <div class="stack">
+        <div class="art" id="hero"></div>
+        <div id="others"></div>
+        <div id="quick"></div>
+      </div>
+      <div class="stack">
+        <div class="panel" id="callPanel"><h3>Appeler</h3><div id="contacts"></div></div>
+        <div class="panel"><h3>Prêt à jouer</h3><div id="ready"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-apps" hidden>
+    <h1>Applications</h1>
+    <input id="filter" type="search" placeholder="Rechercher une application">
+    <h2 id="favTitle">Favoris</h2><div class="grid" id="favs"></div>
+    <h2>Toutes</h2><div class="grid" id="apps"></div>
+  </section>
+
+  <section id="tab-spotify" hidden>
+    <h1>Musique</h1>
+    <p id="spHelp" class="dim" hidden></p>
+    <div id="spBox">
+      <img id="cover" alt="">
+      <p class="center" id="title">Rien en lecture</p>
+      <p class="center dim" id="artist"></p>
+      <progress id="bar" value="0" max="1"></progress>
+      <div class="row">
+        <button id="shuffle" aria-label="Aléatoire">🔀</button>
+        <button data-sp="previous" aria-label="Précédent">⏮</button>
+        <button id="play" aria-label="Lecture ou pause">▶</button>
+        <button data-sp="next" aria-label="Suivant">⏭</button>
+      </div>
+      <form id="search"><input id="q" type="search" placeholder="Chercher un titre"></form>
+      <div class="list" id="results"></div>
+      <h2>Mes playlists</h2><div class="list" id="playlists"></div>
+    </div>
+  </section>
+
+  <section id="tab-pc" hidden>
+    <h1>Contrôles du PC</h1>
+    <div class="panel"><h3 id="load"></h3></div>
+    <h2>Volume</h2>
+    <input id="volume" type="range" min="0" max="100">
+    <div class="row"><button data-key="voldown">🔉</button><button data-key="mute">🔇</button><button data-key="volup">🔊</button></div>
+    <h2>Lecture (toutes applications)</h2>
+    <div class="row"><button data-key="prev">⏮</button><button data-key="playpause">⏯</button><button data-key="next">⏭</button></div>
+    <h2>Session</h2>
+    <div class="row"><button id="lock">🔒 Verrouiller</button><button id="reload">🔄 Actualiser les applis</button></div>
+  </section>
+
+  <nav>
+    <button data-tab="games" class="sel">Jeux</button>
+    <button data-tab="spotify">Musique</button>
+    <button data-tab="apps">Applis</button>
+    <button data-tab="pc">PC</button>
+  </nav>
+</main>
+<div id="toast" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+};
+let pin = store.get('pin', ''), apps = [], favs = store.get('favs', []), sp = {}, tab = 'games', timer, home, shownGames = '';
+
+function toast(msg) {
+  $('toast').textContent = msg; $('toast').hidden = false;
+  clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 2500);
+}
+async function api(path, body) {
+  let res;
+  try {
+    res = await fetch('/api/' + path, {
+      method: body ? 'POST' : 'GET', headers: { 'X-Pin': pin },
+      body: body && JSON.stringify(body)
+    });
+  } catch { toast('PC injoignable'); throw new Error('offline') }
+  const data = await res.json();
+  if (!res.ok) {
+    if (res.status === 401 || res.status === 429) showLogin();
+    toast(data.error); throw new Error(data.error);
+  }
+  return data;
+}
+function showLogin() { $('login').hidden = false; $('main').hidden = true }
+
+async function start(refresh) {
+  apps = await api('apps' + (refresh ? '?refresh=1' : ''));
+  $('login').hidden = true; $('main').hidden = false;
+  store.set('pin', pin); drawApps(); drawQuick(); await updateHome();
+}
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+const colour = name => `hsl(${[...name].reduce((h, c) => h + c.charCodeAt(0) * 7, 0) % 360} 55% 36%)`;
+const hours = m => m < 60 ? m + ' min' : Math.round(m / 60) + ' h';
+function ago(t) {
+  if (!t) return 'Jamais lancé';
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t * 1000).setHours(0, 0, 0, 0)) / 864e5);
+  return days <= 0 ? 'Joué aujourd’hui' : days === 1 ? 'Joué hier' : `Joué il y a ${days} jours`;
+}
+function art(box, game, kind) {
+  box.style.background = `linear-gradient(135deg, ${colour(game.name)}, #15161d)`;
+  if (home.demo) return;
+  const img = el('img'); img.alt = ''; img.src = home.art + game.id + '/' + kind;
+  img.onerror = () => img.remove();
+  box.prepend(img);
+}
+async function play(game) { await api('play', { id: game.id }); toast('Lancement de ' + game.name) }
+
+function drawGames() {
+  const [first, ...rest] = home.games;
+  $('hero').replaceChildren(); $('others').replaceChildren();
+  const info = el('div', 'info'), text = el('div'), buttons = el('div');
+  if (!first) {
+    info.append(el('p', '', 'Aucun jeu Steam trouvé sur le PC.'));
+    $('hero').append(info);
+    return;
+  }
+  const detail = [ago(first.last)];
+  if (first.minutes2w) detail.push(hours(first.minutes2w) + ' en deux semaines');
+  if (first.minutes) detail.push(hours(first.minutes) + ' en tout');
+  text.append(el('h2', '', first.name), el('small', '', detail.join(' · ')));
+  const go = el('button', 'pill', 'Jouer'), more = el('button', 'round', '⋯');
+  go.onclick = () => play(first);
+  more.setAttribute('aria-label', 'Voir dans Steam');
+  more.onclick = () => api('details', { id: first.id });
+  buttons.className = 'row'; buttons.style.margin = 0; buttons.append(go, more);
+  info.append(text, buttons); $('hero').append(info); art($('hero'), first, 'hero');
+  $('others').append(...rest.slice(0, 6).map(g => {
+    const b = el('button', 'art'), i = el('div', 'info');
+    i.append(el('div', '', g.name), el('small', '', ago(g.last)));
+    b.append(i); art(b, g, 'header'); b.onclick = () => play(g);
+    return b;
+  }));
+}
+function drawQuick() {
+  const usual = ['Steam', 'Discord', 'Spotify', 'Microsoft Edge', 'Google Chrome'];
+  let list = apps.filter(a => favs.includes(a.id));
+  for (const n of usual) {
+    const found = apps.find(a => a.name === n);
+    if (found && !list.includes(found)) list.push(found);
+  }
+  $('quick').replaceChildren(...list.slice(0, 4).map(a => {
+    const b = el('button');
+    b.style.background = `linear-gradient(135deg, ${colour(a.name)}, #20232e)`;
+    b.append(el('span', 'ico', a.name[0].toUpperCase()), el('span', '', a.name));
+    b.onclick = async () => { await api('launch', { id: a.id }); toast('Ouverture de ' + a.name) };
+    return b;
+  }));
+}
+function line(icon, title, sub, action) {
+  const b = el(action ? 'button' : 'div', 'line'), t = el('div');
+  t.style.minWidth = 0;
+  t.append(el('div', '', title), sub instanceof Node ? sub : el('small', '', sub));
+  b.append(el('span', 'ico', icon), t);
+  if (action) b.onclick = action;
+  return b;
+}
+async function setAudio(what, value) { await api('audio', { what, value }); await updateHome() }
+
+function drawStatus() {
+  const a = home.audio, rows = [];
+  if (a) {
+    const select = el('select');
+    select.append(...a.outputs.map(o => new Option(o.name, o.id, false, o.id === a.output)));
+    select.onchange = () => setAudio('output', select.value);
+    rows.push(line('🔊', 'Sortie audio', select));
+    if (a.mic !== null)
+      rows.push(line(a.mic ? '🎙' : '🔇', 'Micro', a.mic ? 'Activé' : 'Coupé', () => setAudio('mic', !a.mic)));
+    if (document.activeElement !== $('volume')) $('volume').value = a.volume;
+  }
+  const p = home.ping;
+  rows.push(line('📶', 'Connexion', p === null ? 'Hors ligne' : (p < 60 ? 'Bonne' : p < 150 ? 'Moyenne' : 'Lente') + ` · ${p} ms`));
+  const updates = home.games.filter(g => g.update);
+  rows.push(updates.length
+    ? line('⬇', updates[0].name, updates[0].percent === null ? 'Mise à jour en attente' : `Mise à jour · ${updates[0].percent} %`)
+    : line('✓', 'Mises à jour', 'Jeux à jour'));
+  $('ready').replaceChildren(...rows);
+  $('load').textContent = `Processeur ${home.stats.cpu} %  ·  Mémoire ${home.stats.ram} %`;
+}
+async function updateHome() {
+  try { home = await api('home') } catch { return }
+  const key = JSON.stringify(home.games.map(g => [g.id, g.last, g.minutes]));
+  if (key !== shownGames) { shownGames = key; drawGames() }  // évite de recharger les images
+  $('callPanel').hidden = !home.contacts.length;
+  $('contacts').replaceChildren(...home.contacts.map((name, index) =>
+    line(name[0].toUpperCase(), name, 'Ouvrir dans Discord', async () => {
+      await api('call', { index }); toast('Conversation ouverte sur le PC');
+    })));
+  if (document.activeElement?.tagName !== 'SELECT') drawStatus();
+}
+function tick() {
+  const now = new Date();
+  $('time').textContent = now.toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' });
+  $('date').textContent = now.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function tile(app) {
+  const b = document.createElement('button'), ico = document.createElement('span'),
+        name = document.createElement('span'), star = document.createElement('span');
+  b.className = 'app';
+  ico.className = 'ico'; ico.textContent = app.name[0].toUpperCase();
+  ico.style.background = `hsl(${[...app.name].reduce((h, c) => h + c.charCodeAt(0) * 7, 0) % 360} 55% 42%)`;
+  name.textContent = app.name;
+  const fav = favs.includes(app.id);
+  star.className = 'star' + (fav ? ' on' : ''); star.textContent = fav ? '★' : '☆';
+  star.onclick = e => {
+    e.stopPropagation();
+    favs = fav ? favs.filter(i => i !== app.id) : [...favs, app.id];
+    store.set('favs', favs); drawApps(); drawQuick();
+  };
+  b.onclick = async () => { await api('launch', { id: app.id }); toast('Ouverture de ' + app.name) };
+  b.append(star, ico, name);
+  return b;
+}
+function drawApps() {
+  const q = $('filter').value.toLowerCase();
+  const shown = apps.filter(a => a.name.toLowerCase().includes(q));
+  const top = shown.filter(a => favs.includes(a.id));
+  $('favTitle').hidden = !top.length;
+  $('favs').replaceChildren(...top.map(tile));
+  $('apps').replaceChildren(...shown.map(tile));
+}
+
+async function updateSpotify() {
+  try { sp = await api('spotify') } catch (e) { return }
+  $('spBox').hidden = !sp.connected; $('spHelp').hidden = sp.connected;
+  if (!sp.connected) {
+    $('spHelp').textContent = 'Spotify non connecté. Suis l’étape Spotify du fichier README sur le PC.';
+    return;
+  }
+  $('title').textContent = sp.title || 'Rien en lecture';
+  $('artist').textContent = sp.artist || '';
+  if (sp.cover) $('cover').src = sp.cover; else $('cover').removeAttribute('src');
+  $('play').textContent = sp.playing ? '⏸' : '▶';
+  $('shuffle').classList.toggle('on', sp.shuffle);
+  $('bar').value = sp.duration ? sp.progress / sp.duration : 0;
+}
+async function spCommand(action, value) {
+  await api('spotify', { action, value });
+  setTimeout(updateSpotify, 500);
+}
+function fill(box, items) {
+  box.replaceChildren(...items.map(it => {
+    const b = document.createElement('button');
+    b.textContent = it.name; b.onclick = () => spCommand('play', it.uri);
+    return b;
+  }));
+}
+
+$('login').onsubmit = e => { e.preventDefault(); pin = $('pin').value.trim(); start().catch(() => {}) };
+$('filter').oninput = drawApps;
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = async () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('sel', x === b));
+  ['games', 'apps', 'spotify', 'pc'].forEach(t => $('tab-' + t).hidden = t !== tab);
+  if (tab === 'games' || tab === 'pc') await updateHome();
+  if (tab === 'spotify') {
+    await updateSpotify();
+    if (sp.connected) fill($('playlists'), await api('spotify/playlists'));
+  }
+});
+document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => api('key', { key: b.dataset.key }));
+document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => spCommand(b.dataset.sp));
+$('play').onclick = () => spCommand(sp.playing ? 'pause' : 'play');
+$('shuffle').onclick = () => spCommand('shuffle', !sp.shuffle);
+$('bar').onclick = e => {
+  const r = $('bar').getBoundingClientRect();
+  if (sp.duration) spCommand('seek', Math.round((e.clientX - r.left) / r.width * sp.duration));
+};
+$('search').onsubmit = async e => {
+  e.preventDefault();
+  fill($('results'), await api('spotify/search?q=' + encodeURIComponent($('q').value)));
+};
+$('lock').onclick = () => api('lock', {});
+$('reload').onclick = async () => { await start(true); toast('Liste actualisée') };
+$('volume').onchange = () => { $('volume').blur(); setAudio('volume', +$('volume').value) };
+tick(); setInterval(tick, 10000);
+setInterval(() => { if (home && (tab === 'games' || tab === 'pc') && !document.hidden && !$('main').hidden) updateHome() }, 5000);
+setInterval(() => { if (tab === 'spotify' && sp.connected && !document.hidden) updateSpotify() }, 4000);
+
+if (pin) start().catch(showLogin); else showLogin();
+</script>
+</body>
+</html>
